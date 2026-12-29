@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag Finder</title>
+<meta name="claude:search" content="Flag Finder checks a song or video for signs that it was made with AI. Drop in a file to see signed C2PA labels, AI text tags and AI-like sound patterns. An AI music detector and AI video checker with bold yellow, blue and red signal flags.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Flag Finder</h1>
+    <p>Check a song or video for signs that AI made it.</p>
+    <label id="drop" for="file">
+      <span class="bunting" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="e"></i></span>
+      <strong id="prompt">Drop a song or video here</strong>
+      <span class="pick">Choose a file</span>
+      <small>MP3, WAV, FLAC, M4A, MP4, MOV or WebM. Your file stays on your device.</small>
+      <input id="file" type="file" accept="audio/*,video/*,.mp3,.wav,.flac,.m4a,.mp4,.mov,.webm,.ogg">
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="result" hidden aria-live="polite">
+    <div id="verdict"><p id="name"></p><h2 id="title"></h2><p id="text"></p></div>
+    <div id="checks"></div>
+  </section>
+
+  <section>
+    <h2>What it checks</h2>
+    <dl>
+      <div><dt>Signed label</dt><dd>A C2PA label is like a sealed name tag. It says how the file was made, and it shows if someone changed the file later. This is the strongest clue.</dd></div>
+      <div><dt>Text tags</dt><dd>Some AI tools leave a note, such as “made with Suno”. Anyone can write one, so it’s a hint.</dd></div>
+      <div><dt>Sound pattern</dt><dd>AI music can have tiny, evenly spaced spikes in the high sounds. This test is experimental, so it’s a hint.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>What it can’t check</h2>
+    <dl>
+      <div><dt>SynthID</dt><dd>This is Google’s hidden watermark. Only Google’s own checker can read it in songs and videos. <a href="https://synthid.com/">Open Google’s checker</a></dd></div>
+      <div><dt>Frame timing</dt><dd>We found no reliable public test for AI timing patterns in video, so this page doesn’t guess.</dd></div>
+      <div><dt>Suno’s own records</dt><dd>Suno has a checker for its own songs. <a href="https://suno.com/suno-credentials">Open Suno’s checker</a></dd></div>
+    </dl>
+  </section>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
