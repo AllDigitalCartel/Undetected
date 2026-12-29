@@ -53,7 +53,11 @@ try {
   await trusting.route('**/trust/anchors.pem', (route) => route.fulfill({ path: fileURLToPath(new URL('fixtures/test-root.pem', import.meta.url)) }));
   await trusting.goto('http://localhost:4179/', { waitUntil: 'domcontentloaded' });
   assert.match(await showFile(trusting, 'signed-ai.mp4'), /is on the list of known signers/);
-  console.log('ok   known and unknown signers');
+  const noList = await browser.newPage();
+  await noList.route('**/trust/anchors.pem', (route) => route.fulfill({ status: 404 }));
+  await noList.goto('http://localhost:4179/', { waitUntil: 'domcontentloaded' });
+  assert.match(await showFile(noList, 'signed-ai.mp4'), /was not checked/);
+  console.log('ok   known signer, unknown signer, no list');
   assert.deepEqual(outside, [], 'the page must not send anything out');
 } finally {
   await browser.close();

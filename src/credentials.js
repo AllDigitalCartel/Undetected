@@ -10,6 +10,7 @@ const TYPES = {
 
 let engine;
 let context;
+let hasList = false;
 
 // Known signers, from the Content Authenticity Initiative's own checker. See README for the source.
 async function trustAnchors() {
@@ -24,9 +25,10 @@ async function trustAnchors() {
 
 async function start() {
   const trust = await trustAnchors();
+  hasList = Boolean(trust);
   context = new Context({
     // Nothing about the file may leave this device, so both online lookups are off.
-    verify: { verifyTrust: Boolean(trust), remoteManifestFetch: false, ocspFetch: false },
+    verify: { verifyTrust: hasList, remoteManifestFetch: false, ocspFetch: false },
     ...(trust && { trust: { trustAnchors: trust } }),
   });
   return createC2pa({ wasmSrc: new URL(wasmSrc, document.baseURI).href });
@@ -63,7 +65,9 @@ export function explain(store) {
   }
   facts.push(trusted
     ? 'The file matches its label, and the signer is on the list of known signers.'
-    : 'The file matches its label. The signer isn’t on our list of known signers, so the name isn’t confirmed.');
+    : hasList
+      ? 'The file matches its label. The signer isn’t on our list of known signers, so the name isn’t confirmed.'
+      : 'The file matches its label. The signer’s name was not checked.');
   return { status: ai ? 'found' : 'clear', title: ai ? 'Signed AI label' : 'Signed label, no AI', facts, trusted };
 }
 
