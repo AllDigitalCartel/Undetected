@@ -11,7 +11,7 @@ const TYPES = {
 let engine;
 let context;
 
-// Put the official C2PA trust list at public/trust/anchors.pem to have signers checked too.
+// Known signers, from the Content Authenticity Initiative's own checker. See README for the source.
 async function trustAnchors() {
   try {
     const reply = await fetch('./trust/anchors.pem');
@@ -62,8 +62,8 @@ export function explain(store) {
     return { status: ai ? 'hint' : 'unknown', title: ai ? 'Broken AI label' : 'Broken label', facts };
   }
   facts.push(trusted
-    ? 'The file matches its label, and the signer is on the official list.'
-    : 'The file matches its label. The signer’s name was not checked against the official list.');
+    ? 'The file matches its label, and the signer is on the list of known signers.'
+    : 'The file matches its label. The signer isn’t on our list of known signers, so the name isn’t confirmed.');
   return { status: ai ? 'found' : 'clear', title: ai ? 'Signed AI label' : 'Signed label, no AI', facts, trusted };
 }
 

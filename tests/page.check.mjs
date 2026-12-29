@@ -19,6 +19,12 @@ const WANT = {
   'clean.webm': ['clear', 'unknown', 'clear'],
 };
 
+async function showFile(on, name) {
+  await on.setInputFiles('#file', fileURLToPath(new URL(`fixtures/${name}`, import.meta.url)));
+  await on.waitForFunction((n) => !document.getElementById('result').hidden && document.getElementById('name').textContent === n, name, { timeout: 30000 });
+  return on.innerText('#checks');
+}
+
 const server = await preview({ preview: { port: 4179 } });
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -33,8 +39,7 @@ let bad = 0;
 try {
   await page.goto('http://localhost:4179/', { waitUntil: 'domcontentloaded' });
   for (const [name, want] of Object.entries(WANT)) {
-    await page.setInputFiles('#file', fileURLToPath(new URL(`fixtures/${name}`, import.meta.url)));
-    await page.waitForFunction((n) => !document.getElementById('result').hidden && document.getElementById('name').textContent === n, name, { timeout: 30000 });
+    await showFile(page, name);
     const got = await page.evaluate(() => [document.getElementById('verdict').dataset.level,
       ...['credentials', 'tags'].map((k) => document.querySelector(`[data-kind=${k}]`).dataset.status)]);
     const ok = String(got) === String(want);
@@ -42,6 +47,13 @@ try {
     console.log(ok ? 'ok  ' : 'FAIL', name, got.join(', '), ok ? '' : `(wanted ${want.join(', ')})`);
     if (!ok || process.env.SHOW) console.log(await page.innerText('#checks'));
   }
+  // The same file again, on a page whose list of known signers includes the test signer.
+  assert.match(await showFile(page, 'signed-ai.mp4'), /isn’t on our list/);
+  const trusting = await browser.newPage();
+  await trusting.route('**/trust/anchors.pem', (route) => route.fulfill({ path: fileURLToPath(new URL('fixtures/test-root.pem', import.meta.url)) }));
+  await trusting.goto('http://localhost:4179/', { waitUntil: 'domcontentloaded' });
+  assert.match(await showFile(trusting, 'signed-ai.mp4'), /is on the list of known signers/);
+  console.log('ok   known and unknown signers');
   assert.deepEqual(outside, [], 'the page must not send anything out');
 } finally {
   await browser.close();
